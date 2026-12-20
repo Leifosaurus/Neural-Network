@@ -50,7 +50,7 @@ impl Network {
 
 // Layer implementation
 impl Layer {
-    pub fn new(input_size: usize, output_size: usize) -> Self {
+    fn new(input_size: usize, output_size: usize) -> Self {
         let weights = vec![vec![0.5; input_size]; output_size];
         let biases = vec![0.0; output_size];
         return Layer { weights, biases };
