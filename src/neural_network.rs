@@ -3,17 +3,20 @@ use std::fs;
 use std::path::Path;
 
 use crate::util::sigmoid;
+use crate::util;
+use crate::{COLS, ROWS};
 
 const PATH: &str = "data/Neural_Network/";
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, PartialEq, Clone)]
 pub struct Network {
-    layers: Vec<Layer>,
+    pub version: u32,
+    pub(crate) layers: Vec<Layer>,
 }
-#[derive(Serialize, Deserialize)]
-struct Layer {
-    weights: Vec<Vec<f64>>,
-    biases: Vec<f64>,
+#[derive(Serialize, Deserialize, PartialEq, Clone)]
+pub struct Layer {
+    pub weights: Vec<Vec<f32>>,
+    pub biases: Vec<f32>,
 }
 
 // Network implementation
@@ -25,9 +28,9 @@ impl Network {
             let output_size = layer_sizes[i + 1];
             layers.push(Layer::new(input_size, output_size));
         }
-        return Network { layers };
+        return Network { version: 0, layers };
     }
-    pub fn forward(&self, input: &[f64]) -> Vec<f64> {
+    pub fn forward(&self, input: &[f32]) -> Vec<f32> {
         let mut activations = input.to_vec();
         for layer in &self.layers {
             activations = layer.forward(&activations);
@@ -51,11 +54,11 @@ impl Network {
 // Layer implementation
 impl Layer {
     fn new(input_size: usize, output_size: usize) -> Self {
-        let weights = vec![vec![0.5; input_size]; output_size];
+        let weights = vec![vec![0.0; input_size]; output_size];
         let biases = vec![0.0; output_size];
         return Layer { weights, biases };
     }
-    fn forward(&self, input: &[f64]) -> Vec<f64> {
+    fn forward(&self, input: &[f32]) -> Vec<f32> {
         let mut output = vec![0.0; self.biases.len()];
         for (j, bias) in self.biases.iter().enumerate() {
             output[j] = *bias;
@@ -64,6 +67,7 @@ impl Layer {
             }
             output[j] = sigmoid(output[j]);
         }
+        //util::print_layer(&output, COLS, ROWS, 2);
         return output;
     }
 }
